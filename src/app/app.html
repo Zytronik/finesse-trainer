@@ -1,0 +1,154 @@
+<header>
+  <h1>Finesse trainer</h1>
+  <p>
+    Drop each piece on its outlined target with the fewest keys, or build a stack and get judged on
+    every placement. Click the board to play.
+  </p>
+</header>
+<main>
+  <section class="play">
+    <div class="side">
+      <div class="card" [hidden]="!settings().hold">
+        <div class="label">Hold</div>
+        <canvas #hold></canvas>
+      </div>
+      <div class="card">
+        <div class="label">Last piece</div>
+        @let last = view().last;
+        @if (last) {
+          <div
+            class="big"
+            [class.ok]="last.verdict === 'clean'"
+            [class.bad]="last.verdict === 'fault' || last.verdict === 'missed'"
+          >
+            {{ verdicts[last.verdict] }}
+          </div>
+          <div class="label">
+            @if (last.verdict === 'unjudged') {
+              {{ last.t }}: a tuck or spin, which moves from the top can't reach
+            } @else {
+              {{ last.t }}: {{ last.presses }} {{ last.presses === 1 ? 'key' : 'keys' }}, best
+              {{ last.path.length }}
+            }
+          </div>
+          @if (last.verdict === 'fault' || last.verdict === 'missed') {
+            <div class="keys">
+              @for (m of last.path; track $index) {
+                <kbd>{{ glyphs[m] }}</kbd>
+              } @empty {
+                <span class="label">No keys, just drop</span>
+              }
+            </div>
+          }
+        } @else {
+          <div class="big">Ready</div>
+        }
+      </div>
+      <div class="card">
+        @for (row of view().stats; track row[0]) {
+          <div class="stat">
+            <span class="label">{{ row[0] }}</span><b>{{ row[1] }}</b>
+          </div>
+        }
+      </div>
+    </div>
+    <canvas
+      #board
+      class="board"
+      tabindex="0"
+      aria-label="Game board"
+      (pointerdown)="focusBoard()"
+    ></canvas>
+    <div class="side">
+      <div class="card">
+        <div class="label">Next</div>
+        <canvas #queue></canvas>
+      </div>
+      @let hint = view().hint;
+      @if (hint) {
+        <div class="card">
+          <div class="label">Fastest keys</div>
+          <div class="keys">
+            @for (m of hint; track $index) {
+              <kbd>{{ glyphs[m] }}</kbd>
+            } @empty {
+              <span class="label">No keys, just drop</span>
+            }
+          </div>
+        </div>
+      }
+      <div class="card">
+        <div class="label">Keys this piece</div>
+        <div class="big">{{ view().presses }}</div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <h2>Handling</h2>
+      @for (s of sliders; track s.key) {
+        <label class="row">
+          <span>{{ s.label }}</span>
+          <output>{{ s.format(settings()[s.key]) }}</output>
+          <input
+            #range
+            type="range"
+            [id]="'s-' + s.key"
+            [min]="s.min"
+            [max]="s.max"
+            [step]="s.step"
+            [value]="settings()[s.key]"
+            (input)="setNumber(s.key, range.value)"
+          />
+        </label>
+      }
+    </div>
+    <div class="card">
+      <h2>Practice</h2>
+      @for (c of checks; track c.key) {
+        <label class="check">
+          <input
+            #box
+            type="checkbox"
+            [id]="'c-' + c.key"
+            [checked]="settings()[c.key]"
+            (change)="setFlag(c.key, box.checked)"
+          />
+          {{ c.label }}
+        </label>
+      }
+      <div class="label pieces-label">Pieces</div>
+      <div class="chips">
+        @for (t of types; track t) {
+          <label [style.color]="colors[t]">
+            <input
+              #piece
+              type="checkbox"
+              [id]="'p-' + t"
+              [checked]="settings().types.includes(t)"
+              (change)="togglePiece(t, piece.checked)"
+            />
+            {{ t }}
+          </label>
+        }
+      </div>
+      <p class="hint">Target, stack, 180° and piece changes start a new session.</p>
+    </div>
+    <div class="card">
+      <h2>Keys</h2>
+      @for (b of bindings; track b.action) {
+        <div class="bind">
+          <span>{{ b.label }}</span>
+          <button
+            [id]="'b-' + b.action"
+            [class.wait]="binding() === b.action"
+            (click)="binding.set(b.action)"
+          >
+            {{ binding() === b.action ? 'Press a key' : keyName(keys()[b.action]) }}
+          </button>
+        </div>
+      }
+      <p class="hint">Click a key, then press the new one. Escape cancels.</p>
+    </div>
+  </aside>
+</main>
