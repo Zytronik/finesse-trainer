@@ -1,0 +1,38 @@
+name: Deploy
+
+# Production deploys only happen for releases: Vercel builds the latest `main` (the release
+# commit) through its Deploy Hook, since `vercel.json` turns off its automatic deploys. Run it
+# by hand to redeploy.
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  web:
+    name: Vercel
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - name: Trigger the Vercel Deploy Hook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+          VERSION: ${{ inputs.version || 'latest main' }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::VERCEL_DEPLOY_HOOK_URL is not set in the production environment"
+            exit 1
+          fi
+          curl --fail --silent --show-error -X POST "$DEPLOY_HOOK_URL"
+          echo "Deploying $VERSION; follow the build in the Vercel dashboard." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,36 @@
+name: PR rules
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  fix-has-test:
+    name: A fix comes with a test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # The squash merge's title is the PR title, so a `fix` there is a bug fix on main. A fix
+      # comes with a test that fails without it, so the bug can't come back unnoticed.
+      - name: A fix changes a test
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          case "$TITLE" in
+            fix:* | fix\(* | fix!*) ;;
+            *) exit 0 ;;
+          esac
+          if echo "$LABELS" | grep -q '"no regression test"'; then exit 0; fi
+          if git diff --name-only "$BASE...$HEAD" | grep -qE '\.(test|spec|stories)\.ts$'; then exit 0; fi
+          echo "::error::A fix comes with a test that fails without it (a *.spec.ts). If no test can catch this bug, add the 'no regression test' label and say why in the PR."
+          exit 1
