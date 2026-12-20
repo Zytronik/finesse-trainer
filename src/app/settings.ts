@@ -44,33 +44,60 @@ export const DEFAULT_KEYS: Keys = {
 const ms = (v: number): string => `${v} ms`;
 export const SLIDERS: readonly {
   key: NumberKey;
+  group: 'handling' | 'practice';
   label: string;
   min: number;
   max: number;
   step: number;
   format: (v: number) => string;
 }[] = [
-  { key: 'das', label: 'DAS', min: 0, max: 400, step: 1, format: ms },
-  { key: 'arr', label: 'ARR', min: 0, max: 100, step: 1, format: (v) => (v ? ms(v) : 'instant') },
+  { key: 'das', group: 'handling', label: 'DAS', min: 0, max: 400, step: 1, format: ms },
+  {
+    key: 'arr',
+    group: 'handling',
+    label: 'ARR',
+    min: 0,
+    max: 100,
+    step: 1,
+    format: (v) => (v ? ms(v) : 'instant'),
+  },
   {
     key: 'sd',
+    group: 'handling',
     label: 'Soft drop speed',
     min: 0,
     max: 200,
     step: 1,
     format: (v) => (v ? `${v} ms per row` : 'instant'),
   },
-  { key: 'dcd', label: 'DCD', min: 0, max: 200, step: 1, format: ms },
+  { key: 'dcd', group: 'handling', label: 'DCD', min: 0, max: 200, step: 1, format: ms },
   {
     key: 'gravity',
+    group: 'practice',
     label: 'Gravity',
     min: 0,
     max: 2000,
     step: 10,
     format: (v) => (v ? `${v} ms per row` : 'off'),
   },
-  { key: 'lock', label: 'Lock delay', min: 100, max: 3000, step: 10, format: ms },
-  { key: 'previews', label: 'Next pieces', min: 0, max: 5, step: 1, format: String },
+  {
+    key: 'lock',
+    group: 'practice',
+    label: 'Lock delay',
+    min: 100,
+    max: 3000,
+    step: 10,
+    format: ms,
+  },
+  {
+    key: 'previews',
+    group: 'handling',
+    label: 'Next pieces',
+    min: 0,
+    max: 5,
+    step: 1,
+    format: String,
+  },
 ];
 
 export const CHECKS: readonly { key: FlagKey; label: string }[] = [
