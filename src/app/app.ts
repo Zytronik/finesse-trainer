@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -88,6 +89,7 @@ function write(key: string, value: unknown): void {
 }
 
 @Component({
+  imports: [NgTemplateOutlet],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -100,7 +102,8 @@ function write(key: string, value: unknown): void {
   },
 })
 export class App {
-  protected readonly sliders = SLIDERS;
+  protected readonly handling = SLIDERS.filter((s) => s.group === 'handling');
+  protected readonly practice = SLIDERS.filter((s) => s.group === 'practice');
   protected readonly checks = CHECKS;
   protected readonly bindings = BINDINGS;
   protected readonly types = TYPES;
@@ -124,6 +127,13 @@ export class App {
     const s = this.settings();
     return [s.target, s.use180, s.stack, s.types.join('')].join('|');
   });
+
+  protected readonly handlingSummary = computed(() =>
+    this.handling.map((s) => `${s.label} ${s.format(this.settings()[s.key])}`).join(' · '),
+  );
+  protected readonly keysSummary = computed(() =>
+    BINDINGS.map((b) => this.keyName(this.keys()[b.action])).join(' '),
+  );
 
   protected readonly view = computed(() => {
     this.frame();
@@ -169,6 +179,10 @@ export class App {
       raf = requestAnimationFrame(loop);
     });
     inject(DestroyRef).onDestroy(() => cancelAnimationFrame(raf));
+  }
+
+  protected valueOf(key: (typeof SLIDERS)[number]['key']): number {
+    return this.settings()[key];
   }
 
   protected setNumber(key: (typeof SLIDERS)[number]['key'], value: string): void {

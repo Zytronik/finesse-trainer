@@ -84,27 +84,27 @@
     </div>
   </section>
   <aside>
-    <div class="card">
-      <h2>Handling</h2>
-      @for (s of sliders; track s.key) {
-        <label class="row">
-          <span>{{ s.label }}</span>
-          <output>{{ s.format(settings()[s.key]) }}</output>
-          <input
-            #range
-            type="range"
-            [id]="'s-' + s.key"
-            [min]="s.min"
-            [max]="s.max"
-            [step]="s.step"
-            [value]="settings()[s.key]"
-            (input)="setNumber(s.key, range.value)"
-          />
-        </label>
-      }
-    </div>
+    <ng-template #slider let-s>
+      <label class="row">
+        <span>{{ s.label }}</span>
+        <output>{{ s.format(valueOf(s.key)) }}</output>
+        <input
+          #range
+          type="range"
+          [id]="'s-' + s.key"
+          [min]="s.min"
+          [max]="s.max"
+          [step]="s.step"
+          [value]="valueOf(s.key)"
+          (input)="setNumber(s.key, range.value)"
+        />
+      </label>
+    </ng-template>
     <div class="card">
       <h2>Practice</h2>
+      @for (s of practice; track s.key) {
+        <ng-container *ngTemplateOutlet="slider; context: { $implicit: s }" />
+      }
       @for (c of checks; track c.key) {
         <label class="check">
           <input
@@ -134,8 +134,20 @@
       </div>
       <p class="hint">Target, stack, 180° and piece changes start a new session.</p>
     </div>
-    <div class="card">
-      <h2>Keys</h2>
+    <details class="card">
+      <summary>
+        <h2>Handling</h2>
+        <span class="label">{{ handlingSummary() }}</span>
+      </summary>
+      @for (s of handling; track s.key) {
+        <ng-container *ngTemplateOutlet="slider; context: { $implicit: s }" />
+      }
+    </details>
+    <details class="card">
+      <summary>
+        <h2>Keys</h2>
+        <span class="label">{{ keysSummary() }}</span>
+      </summary>
       @for (b of bindings; track b.action) {
         <div class="bind">
           <span>{{ b.label }}</span>
@@ -149,6 +161,6 @@
         </div>
       }
       <p class="hint">Click a key, then press the new one. Escape cancels.</p>
-    </div>
+    </details>
   </aside>
 </main>
